@@ -76,6 +76,7 @@ docker compose exec mosquitto mosquitto_sub -t '/TEF/#' -v
 
 ## Without hardware
 
+- **Interactive simulator:** the [Smart Lamp simulator](https://fabiocabrini.github.io/bblab/iot/smart-lamp/smart-lamp-fiware.html) (in Portuguese) runs the whole example in the browser, without installing the platform: firmware, MQTT topics, IoT Agent, Orion, STH-Comet, and the Postman collection.
 - **Wokwi:** the [Smart Lamp simulation](https://wokwi.com/projects/477282758850200577) runs the same ESP32 firmware in the browser and connects to your platform over the internet. Set `MQTT_BROKER` to your server address; the server needs a public IP with port 1883 open.
 - **Python simulator:** [`examples/python-simulator`](../examples/python-simulator/) reproduces the firmware, including the command confirmation.
 - **Postman:** folder 3 of the collection sends measurements over HTTP (port 7896), without MQTT.

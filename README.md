@@ -25,6 +25,9 @@ Orion Context Broker · IoT Agent UltraLight · STH-Comet · Mosquitto · MongoD
   <img src="docs/img/architecture.svg" alt="FIWARE Made Simple architecture: application, back-end, and IoT layers, with the telemetry and command flows" width="100%">
 </p>
 
+> [!TIP]
+> **First steps: try it before installing.** The [interactive Smart Lamp simulator](https://fabiocabrini.github.io/bblab/iot/smart-lamp/smart-lamp-fiware.html) runs this repository's example in the browser: send the Postman collection requests to a simulated platform, watch each message travel the architecture diagram (telemetry 1–6, command A–E), and follow the ESP32, the IoT Agent log, Orion, STH-Comet, and the dashboard. It has a guided tour and [suggested experiments](https://fabiocabrini.github.io/bblab/iot/smart-lamp/documentacao.html). Interface in Portuguese.
+
 ## Highlights
 
 - **One command starts everything.** Six services with pinned versions, health checks, and startup in the right order.
@@ -115,6 +118,7 @@ Then import the [Postman collection](postman/) and follow the path in [Getting s
 
 ## Resources
 
+- [Interactive Smart Lamp simulator](https://fabiocabrini.github.io/bblab/iot/smart-lamp/smart-lamp-fiware.html) (in Portuguese)
 - [Smart Lamp simulation on Wokwi](https://wokwi.com/projects/477282758850200577)
 - [Official FIWARE tutorials](https://fiware-tutorials.readthedocs.io/)
 - [Generic Enablers catalog](https://www.fiware.org/catalogue/)

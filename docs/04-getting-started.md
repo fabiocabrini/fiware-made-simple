@@ -2,6 +2,9 @@
 
 This guided path uses the **Postman collection** to walk through the whole platform: create entities, provision the Smart Lamp, send measurements, trigger commands, and query the history. No hardware is needed.
 
+> [!TIP]
+> Before running the path for real, you can rehearse it in the [interactive Smart Lamp simulator](https://fabiocabrini.github.io/bblab/iot/smart-lamp/smart-lamp-fiware.html) (in Portuguese). It has the same collection and shows, on the architecture diagram, where each request and message goes.
+
 **On this page:** [Import the collection](#import-the-collection) · [Set the variables](#set-the-variables) · [Guided path](#guided-path) · [Working in a classroom](#working-in-a-classroom) · [Run everything at once](#run-everything-at-once)
 
 ---
