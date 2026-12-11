@@ -1,6 +1,9 @@
 <div align="center">
 
-# FIWARE Made Simple
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/logo/fiware-made-simple-stacked-dark.svg">
+  <img src="docs/img/logo/fiware-made-simple-stacked.svg" alt="FIWARE Made Simple" width="300">
+</picture>
 
 **A complete FIWARE platform for IoT projects, ready to run with a single command.**
 
