@@ -253,7 +253,9 @@ arrow([(X[2] + CW, R1 + 70), (X[3] - 4, R1 + 70)], C["tel"], "mongo")
 badge(X[2] + CW + 40, R1 + 70, "5", C["tel"])
 # Orion -> context mongo ; IoT Agent -> context mongo
 arrow([(MID[1], IOTA_B), (MID[1], R2 - 4)], C["gray"], "mongo")
-arrow([(X[0] + CW, IOTA_B - 20), (X[1] - 4, R2 + 30)], C["gray"], "mongo")
+# right angles only: out of the IoT Agent's right side, down the gap between the columns, into MongoDB
+gx = (X[0] + CW + X[1]) / 2
+arrow([(X[0] + CW, IOTA_B - 18), (gx, IOTA_B - 18), (gx, R2 + RH / 2), (X[1] - 4, R2 + RH / 2)], C["gray"], "mongo")
 # Mosquitto <-> IoT Agent (MQTT)
 mx1, mx2 = X[0] + 80, X[0] + 150
 arrow([(mx1, MOS_T), (mx1, IOTA_B + 4)], C["tel"], "mqtt")
