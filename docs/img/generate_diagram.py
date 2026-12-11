@@ -145,10 +145,13 @@ MID = [x + CW / 2 for x in X]
 AY, AH = 104, 196
 band(AY, AH, C["app_bg"], C["app_bd"], C["app_tx"], "APPLICATION", "consumes and controls the data")
 cy, ch = AY + 56, 116
-card(X[0], cy, CW, ch, "Provisioning", ["Postman · scripts", "registers service groups and devices"])
-card(X[1], cy, CW, ch, "Context applications", ["Postman · web · mobile · AI", "query entities, send commands"])
-card(X[2], cy, CW, ch, "Dashboards", ["dashboard.py (Dash) · chart.py", "query the history"])
-card(X[3], cy, CW, ch, "Data analysis", ["Compass · Python · BI", "reader user (read-only)"])
+AW = 272                           # five application cards, 20 px apart, over the four back-end columns
+AX = [100 + i * (AW + 20) for i in range(5)]
+card(AX[0], cy, AW, ch, "Provisioning", ["Postman · scripts", "registers service groups and devices"])
+card(AX[1], cy, AW, ch, "Context applications", ["Postman · web · mobile", "query entities, send commands"])
+card(AX[2], cy, AW, ch, "AI agents", ["LLM agents · tools / MCP", "read data, send commands"])
+card(AX[3], cy, AW, ch, "Dashboards", ["dashboard.py (Dash) · chart.py", "query the history"])
+card(AX[4], cy, AW, ch, "Data analysis", ["Compass · Python · BI", "reader user (read-only)"])
 APP_BOTTOM = cy + ch
 
 # ---------------------------------------------------------------- BACK-END
@@ -191,15 +194,22 @@ t(cx1 + 8, ny + 125.5, "internal network only, no outside access", 12.5, 400, C[
 IY, IH = 840, 186
 band(IY, IH, C["iot_bg"], C["iot_bd"], C["iot_tx"], "IoT", "devices that sense and act")
 iy, ih = IY + 50, 116
-card(X[0], iy, MW, ih, "ESP32 · Smart Lamp", ["LDR + LED", "or simulator (Python/Wokwi)"])
+card(X[0], iy, MW, ih, "MQTT device", ["UltraLight over MQTT", "e.g., ESP32, Python simulator"])
 HX = 345
 card(HX, iy, 270, ih, "HTTP device", ["UltraLight over HTTP", "e.g., Postman (folder 3)"])
 ox = 660
 rect(ox, iy, X[3] + CW - ox, ih, "#ffffff", C["iot_bd"], r=12, dash="5 4", sw=1.4)
-t(ox + 22, iy + 32, "Other devices", 15, 700, C["iot_tx"])
-t(ox + 22, iy + 56, "sensors, actuators, robots, drones, vehicles...", 13.5, 400, C["muted"])
-t(ox + 22, iy + 78, "any equipment that publishes over MQTT or sends HTTP:", 13.5, 400, C["muted"])
-t(ox + 22, iy + 100, "publishes /<apikey>/<device_id>/attrs  ·  subscribes /<apikey>/<device_id>/cmd", 13.5, 600, C["text"])
+t(ox + 22, iy + 32, "Device contract", 15, 700, C["iot_tx"])
+t(ox + 160, iy + 32, "any sensor or actuator that follows it can join the platform", 13.5, 400, C["muted"])
+for i, (verb, topic, payload, what) in enumerate((
+        ("publishes", "/<apikey>/<device_id>/attrs", "<attr>|<value>|<attr>|<value>", "measurements"),
+        ("subscribes", "/<apikey>/<device_id>/cmd", "<device_id>@<command>|<params>", "commands"),
+        ("publishes", "/<apikey>/<device_id>/cmdexe", "<device_id>@<command>|<result>", "confirmation"))):
+    yy = iy + 58 + i * 22
+    t(ox + 22, yy, verb, 13.5, 400, C["muted"])
+    t(ox + 110, yy, topic, 13.5, 600, C["text"])
+    t(ox + 385, yy, payload, 13.5, 400, C["text"])
+    t(ox + 680, yy, what, 13.5, 400, C["muted"])
 
 # ---------------------------------------------------------------- arrows
 IOTA_B, IOTA_T = R1 + RH, R1
@@ -216,6 +226,12 @@ badge(MID[2], APP_BOTTOM + 25, "6", C["tel"])
 label(MID[2] + 20, APP_BOTTOM + 30, "GET :8666", C["tel"])
 arrow([(MID[3], APP_BOTTOM), (MID[3], R1 - 4)], C["gray"], "mongo")
 label(MID[3] + 10, APP_BOTTOM + 30, "reader :27017")
+# AI agents -> Orion (context, commands) and STH-Comet (history)
+ai1, ai2 = X[1] + CW - 15, X[2] + 15
+arrow([(ai1, APP_BOTTOM), (ai1, R1 - 4)], C["gray"])
+label(ai1 + 8, APP_BOTTOM + 30, ":1026")
+arrow([(ai2, APP_BOTTOM), (ai2, R1 - 4)], C["gray"])
+label(ai2 + 8, APP_BOTTOM + 30, ":8666")
 
 # IoT Agent <-> Orion
 arrow([(X[0] + CW, R1 + 58), (X[1] - 4, R1 + 58)], C["tel"])
