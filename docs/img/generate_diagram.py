@@ -48,17 +48,22 @@ def band(y, h, bg, bd, tx, title, subtitle=""):
 def band_headers():
     """Drawn last, with a background, so the arrows pass behind the text."""
     for y, bg, tx, title, subtitle in HEADERS:
-        sx = 64 + len(title) * 12 + 14
-        w = sx - 64 + len(subtitle) * 6.9 + 18
-        rect(56, y + 13, w, 28, bg, bg, r=8, sw=0)
-        t(64, y + 32, title, 15, 700, tx, ls="1.5")
+        sx = L + len(title) * 12 + 14
+        w = sx - L + len(subtitle) * 6.9 + 18
+        rect(L - 8, y + 13, w, 28, bg, bg, r=8, sw=0)
+        t(L, y + 32, title, 15, 700, tx, ls="1.5")
         if subtitle:
             t(sx, y + 32, subtitle, 13.5, 400, C["muted"])
 
 
+def chip_w(label, published=True):
+    return 9 + len(label) * 7.4 + (14 if published else 0)
+
+
 def chip(x, y, label, published=True, color=None):
+    """Port badge with its right edge at x."""
     color = color or C["be_tx"]
-    w = 9 + len(label) * 7.4 + (14 if published else 0)
+    w = chip_w(label, published)
     if published:
         rect(x - w, y, w, 22, color, color, r=11, sw=1)
         add(f'<circle cx="{x - w + 11}" cy="{y + 11}" r="3.2" fill="#ffffff"/>')
@@ -84,7 +89,7 @@ def card(x, y, w, h, title, lines, kind=None, chips=()):
     cx = x + w - 14
     for label, pub in chips:
         chip(cx, y + 12, label, pub)
-        cx -= 9 + len(label) * 7.4 + (14 if pub else 0) + 6
+        cx -= chip_w(label, pub) + 6
 
 
 def arrow(points, color, style="solid", width=2.2, marker=None):
@@ -135,9 +140,11 @@ add(f'<line x1="{dx}" y1="34" x2="{dx}" y2="106" stroke="{C["line"]}" stroke-wid
 t(dx + 28, 79, "Platform architecture", 26, 700)     # vertically centered on the divider (34-106)
 add(f'<g transform="translate(0,{DY})">')
 
-# columns (center) and cards
-CW = 300
-X = [100, 480, 860, 1240]          # x inicial de cada coluna
+LEG = (275, 480, 735)            # legend columns, from the legend's left edge
+# columns: four 300 px columns, 80 px apart, centered in the bands (40 px of margin on each side);
+# L is the left edge of the content, shared by the cards and the band titles
+L, CW = 80, 300
+X = [L + i * 380 for i in range(4)]
 MID = [x + CW / 2 for x in X]
 
 # ---------------------------------------------------------------- APPLICATION
@@ -145,7 +152,7 @@ AY, AH = 104, 196
 band(AY, AH, C["app_bg"], C["app_bd"], C["app_tx"], "APPLICATION")
 cy, ch = AY + 56, 116
 AW = 272                           # five application cards, 20 px apart, over the four back-end columns
-AX = [100 + i * (AW + 20) for i in range(5)]
+AX = [L + i * (AW + 20) for i in range(5)]
 card(AX[0], cy, AW, ch, "Provisioning", ["Postman · scripts", "registers service groups and devices"])
 card(AX[1], cy, AW, ch, "Context applications", ["Postman · web · mobile", "query entities, send commands"])
 card(AX[2], cy, AW, ch, "AI agents", ["LLM agents · tools / MCP", "read data, send commands"])
@@ -173,65 +180,60 @@ card(X[1], R2, CW, RH, "MongoDB · context", ["orion-<service> · iotagentul", "
 # internal network note
 nx, ny, nw, nh = X[2], R2, X[3] + CW - X[2], RH
 rect(nx, ny, nw, nh, "#ffffff", C["be_bd"], r=12, dash="5 4", sw=1.4)
-t(nx + 22, ny + 32, "Internal Docker network", 15, 700, C["be_tx"])
-t(nx + 22, ny + 56, "Containers reach each other by service name:", 13.5, 400, C["muted"])
-t(nx + 22, ny + 80, "orion:1026 · iot-agent:4041 · sth-comet:8666", 13.5, 600, C["text"])
-t(nx + 22, ny + 101, "mosquitto:1883 · mongo-db:27017 · mongo-db-sth:27017", 13.5, 600, C["text"])
-def chip_w(label, pub):
-    return 9 + len(label) * 7.4 + (14 if pub else 0)
-
-
-cx0 = nx + 22 + chip_w(":1026", True)
-chip(cx0, ny + 110, ":1026", True)
-t(cx0 + 8, ny + 125.5, "published on the host", 12.5, 400, C["muted"])
-cx1 = cx0 + 150 + chip_w("internal", False)
-chip(cx1, ny + 110, "internal", False)
-t(cx1 + 8, ny + 125.5, "internal network only, no outside access", 12.5, 400, C["muted"])
+t(nx + 22, ny + 38, "Internal Docker network", 15, 700, C["be_tx"])
+t(nx + 22, ny + 63, "Containers reach each other by service name:", 13.5, 400, C["muted"])
+t(nx + 22, ny + 88, "orion:1026 · iot-agent:4041 · sth-comet:8666", 13.5, 600, C["text"])
+t(nx + 22, ny + 110, "mosquitto:1883 · mongo-db:27017 · mongo-db-sth:27017", 13.5, 600, C["text"])
 
 # ---------------------------------------------------------------- IoT
 IY, IH = 840, 186
 band(IY, IH, C["iot_bg"], C["iot_bd"], C["iot_tx"], "IoT")
 iy, ih = IY + 50, 116
 card(X[0], iy, MW, ih, "MQTT device", ["UltraLight over MQTT", "e.g., ESP32, Python simulator"])
-HX = 345
+HX = X[0] + 245
 card(HX, iy, 270, ih, "HTTP device", ["UltraLight over HTTP", "e.g., Postman (folder 3)"])
-ox = 660
-# legend; the step-by-step of the flows (1-6, A-E) is in docs/02-architecture.md
+ox = X[0] + 560
+# legend: every key of the diagram, one column per kind of mark;
+# the step-by-step of the flows (1-6, A-E) is in docs/02-architecture.md
 rect(ox, iy, X[3] + CW - ox, ih, "#ffffff", "#e2e8f0", r=12, sw=1.2)
 t(ox + 22, iy + 30, "How to read", 15, 700)
 t(ox + 122, iy + 30, "·  arrows start at whoever initiates the connection", 13.5, 400, C["muted"])
-for i, (style, name) in enumerate((("solid", "HTTP / NGSI-v2 (REST)"), ("mqtt", "MQTT"), ("mongo", "MongoDB"))):
-    yy = iy + 56 + i * 23
+ROWS = [iy + 56 + i * 23 for i in range(3)]
+for yy, (style, name) in zip(ROWS, (("solid", "HTTP / NGSI-v2 (REST)"), ("mqtt", "MQTT"), ("mongo", "MongoDB"))):
     arrow([(ox + 22, yy), (ox + 70, yy)], C["gray"], style, width=2)
     t(ox + 84, yy + 4.5, name, 13.5)
-lx2 = ox + 345
-for i, (color, name) in enumerate(((C["ge"], "FIWARE Generic Enabler"), (C["comp"], "complementary"))):
-    yy = iy + 56 + i * 23
-    add(f'<rect x="{lx2}" y="{yy - 9}" width="6" height="18" rx="3" fill="{color}"/>')
-    t(lx2 + 16, yy + 4.5, name, 13.5)
-lx3 = ox + 655
-for i, (n, color, name) in enumerate((("1–6", C["tel"], "telemetry"), ("A–E", C["cmd"], "command"))):
-    yy = iy + 56 + i * 23
-    add(f'<rect x="{lx3}" y="{yy - 10}" width="38" height="20" rx="10" fill="{color}"/>')
-    t(lx3 + 19, yy + 4.5, n, 12, 700, "#ffffff", anchor="middle")
-    t(lx3 + 48, yy + 4.5, name, 13.5, 600, color)
+lx = ox + LEG[0]
+for yy, (color, name) in zip(ROWS, ((C["ge"], "FIWARE Generic Enabler"), (C["comp"], "complementary"))):
+    add(f'<rect x="{lx}" y="{yy - 9}" width="6" height="18" rx="3" fill="{color}"/>')
+    t(lx + 16, yy + 4.5, name, 13.5)
+lx = ox + LEG[1]
+badges = ((":port", True, "published on the host"), ("internal", False, "no outside access"))
+tx = lx + max(chip_w(b[0], b[1]) for b in badges) + 10
+for yy, (lbl, pub, name) in zip(ROWS, badges):
+    chip(lx + chip_w(lbl, pub), yy - 11, lbl, pub)
+    t(tx, yy + 4.5, name, 13.5)
+lx = ox + LEG[2]
+for yy, (n, color, name) in zip(ROWS, (("1–6", C["tel"], "telemetry"), ("A–E", C["cmd"], "command"))):
+    add(f'<rect x="{lx}" y="{yy - 10}" width="38" height="20" rx="10" fill="{color}"/>')
+    t(lx + 19, yy + 4.5, n, 12, 700, "#ffffff", anchor="middle")
+    t(lx + 48, yy + 4.5, name, 13.5, 600, color)
 
 # ---------------------------------------------------------------- arrows
 IOTA_B, IOTA_T = R1 + RH, R1
 MOS_T, MOS_B = R2, R2 + RH
 ESP_T = iy
-# Application -> back-end; labels centered in the gap between the two bands
+# Application -> back-end; labels centered in the gap between the two bands, only the port
 GY = (AY + AH + BY) / 2
 arrow([(MID[0], APP_BOTTOM), (MID[0], R1 - 4)], C["gray"])
-label(MID[0] + 10, GY + 4.5, "provisions :4041")
+label(MID[0] + 10, GY + 4.5, ":4041")
 arrow([(MID[1], APP_BOTTOM), (MID[1], R1 - 4)], C["cmd"])
 badge(MID[1], GY, "A", C["cmd"])
-label(MID[1] + 20, GY + 4.5, "NGSI-v2 :1026", C["cmd"])
+label(MID[1] + 20, GY + 4.5, ":1026", C["cmd"])
 arrow([(MID[2], APP_BOTTOM), (MID[2], R1 - 4)], C["tel"])
 badge(MID[2], GY, "6", C["tel"])
-label(MID[2] + 20, GY + 4.5, "GET :8666", C["tel"])
+label(MID[2] + 20, GY + 4.5, ":8666", C["tel"])
 arrow([(MID[3], APP_BOTTOM), (MID[3], R1 - 4)], C["gray"], "mongo")
-label(MID[3] + 10, GY + 4.5, "reader :27017")
+label(MID[3] + 10, GY + 4.5, ":27017")
 # AI agents -> Orion (context, commands) and STH-Comet (history)
 ai1, ai2 = X[1] + CW - 15, X[2] + 15
 arrow([(ai1, APP_BOTTOM), (ai1, R1 - 4)], C["gray"])
@@ -269,7 +271,7 @@ arrow([(mx2, MOS_B), (mx2, ESP_T - 4)], C["cmd"], "mqtt")
 badge(mx2, (ESP_T + MOS_B) / 2 - 2, "C", C["cmd"])
 label(mx2 + 20, (ESP_T + MOS_B) / 2 + 3, "MQTT :1883")   # gray: carries both flows
 # HTTP device -> IoT Agent :7896
-hx = 375
+hx = X[0] + 275
 arrow([(hx, ESP_T), (hx, IOTA_B + 4)], C["tel"])
 badge(hx, (ESP_T + MOS_B) / 2 - 2, "1", C["tel"])
 label(hx + 18, (ESP_T + MOS_B) / 2 + 3, "HTTP :7896", C["tel"])
