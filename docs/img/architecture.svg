@@ -185,9 +185,8 @@
 <circle cx="375" cy="823.0" r="12" fill="#0d9488" stroke="#ffffff" stroke-width="2.5"/>
 <text x="375" y="827.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
 <text x="393" y="828.0" font-size="12.5" font-weight="600" fill="#0d9488" text-anchor="start">HTTP :7896</text>
-<rect x="56" y="117" width="371.0" height="28" rx="8" fill="#f5f3ff" stroke="#f5f3ff" stroke-width="0" />
+<rect x="56" y="117" width="164.0" height="28" rx="8" fill="#f5f3ff" stroke="#f5f3ff" stroke-width="0" />
 <text x="64" y="136" font-size="15" font-weight="700" fill="#6d28d9" text-anchor="start" letter-spacing="1.5">APPLICATION</text>
-<text x="210" y="136" font-size="13.5" font-weight="400" fill="#6b7280" text-anchor="start">consumes and controls the data</text>
 <rect x="56" y="343" width="128.0" height="28" rx="8" fill="#eff6ff" stroke="#eff6ff" stroke-width="0" />
 <text x="64" y="362" font-size="15" font-weight="700" fill="#1d4ed8" text-anchor="start" letter-spacing="1.5">BACK-END</text>
 <rect x="56" y="853" width="68.0" height="28" rx="8" fill="#ecfdf5" stroke="#ecfdf5" stroke-width="0" />

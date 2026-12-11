@@ -142,7 +142,7 @@ MID = [x + CW / 2 for x in X]
 
 # ---------------------------------------------------------------- APPLICATION
 AY, AH = 104, 196
-band(AY, AH, C["app_bg"], C["app_bd"], C["app_tx"], "APPLICATION", "consumes and controls the data")
+band(AY, AH, C["app_bg"], C["app_bd"], C["app_tx"], "APPLICATION")
 cy, ch = AY + 56, 116
 AW = 272                           # five application cards, 20 px apart, over the four back-end columns
 AX = [100 + i * (AW + 20) for i in range(5)]
