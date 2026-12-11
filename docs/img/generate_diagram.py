@@ -40,7 +40,7 @@ def rect(x, y, w, h, fill, stroke, r=14, sw=1.2, dash=None, extra=""):
 HEADERS = []
 
 
-def band(y, h, bg, bd, tx, title, subtitle):
+def band(y, h, bg, bd, tx, title, subtitle=""):
     rect(40, y, W - 80, h, bg, bd, r=18)
     HEADERS.append((y, bg, tx, title, subtitle))
 
@@ -52,7 +52,8 @@ def band_headers():
         w = sx - 64 + len(subtitle) * 6.9 + 18
         rect(56, y + 13, w, 28, bg, bg, r=8, sw=0)
         t(64, y + 32, title, 15, 700, tx, ls="1.5")
-        t(sx, y + 32, subtitle, 13.5, 400, C["muted"])
+        if subtitle:
+            t(sx, y + 32, subtitle, 13.5, 400, C["muted"])
 
 
 def chip(x, y, label, published=True, color=None):
@@ -131,9 +132,7 @@ def logo(x, y, height):
 lw = logo(28, 6, 124)
 dx = 28 + lw + 26
 add(f'<line x1="{dx}" y1="34" x2="{dx}" y2="106" stroke="{C["line"]}" stroke-width="1.5"/>')
-t(dx + 28, 66, "Platform architecture", 26, 700)
-t(dx + 28, 94, "Orion 4.5  ·  IoT Agent UltraLight 3.7  ·  STH-Comet 2.11  ·  Mosquitto 2.0  ·  MongoDB 8.2",
-  14.5, 400, C["muted"])
+t(dx + 28, 79, "Platform architecture", 26, 700)     # vertically centered on the divider (34-106)
 add(f'<g transform="translate(0,{DY})">')
 
 # columns (center) and cards
@@ -156,8 +155,7 @@ APP_BOTTOM = cy + ch
 
 # ---------------------------------------------------------------- BACK-END
 BY, BH = 330, 480
-band(BY, BH, C["be_bg"], C["be_bd"], C["be_tx"], "BACK-END",
-     "Docker Compose on a server, VM, or cloud (x86_64)  ·  internal “fiware” network")
+band(BY, BH, C["be_bg"], C["be_bd"], C["be_tx"], "BACK-END")
 R1, R2, RH = BY + 66, BY + 290, 140
 card(X[0], R1, CW, RH, "IoT Agent UltraLight", ["translates MQTT/HTTP ↔ NGSI-v2", "and forwards the commands"], "ge",
      chips=((":7896", True), (":4041", True)))
@@ -192,7 +190,7 @@ t(cx1 + 8, ny + 125.5, "internal network only, no outside access", 12.5, 400, C[
 
 # ---------------------------------------------------------------- IoT
 IY, IH = 840, 186
-band(IY, IH, C["iot_bg"], C["iot_bd"], C["iot_tx"], "IoT", "devices that sense and act")
+band(IY, IH, C["iot_bg"], C["iot_bd"], C["iot_tx"], "IoT")
 iy, ih = IY + 50, 116
 card(X[0], iy, MW, ih, "MQTT device", ["UltraLight over MQTT", "e.g., ESP32, Python simulator"])
 HX = 345
@@ -267,6 +265,7 @@ arrow([(mx1, ESP_T), (mx1, MOS_B + 4)], C["tel"], "mqtt")
 badge(mx1, (ESP_T + MOS_B) / 2 - 2, "1", C["tel"])
 arrow([(mx2, MOS_B), (mx2, ESP_T - 4)], C["cmd"], "mqtt")
 badge(mx2, (ESP_T + MOS_B) / 2 - 2, "C", C["cmd"])
+label(mx2 + 20, (ESP_T + MOS_B) / 2 + 3, "MQTT :1883")   # gray: carries both flows
 # HTTP device -> IoT Agent :7896
 hx = 375
 arrow([(hx, ESP_T), (hx, IOTA_B + 4)], C["tel"])
