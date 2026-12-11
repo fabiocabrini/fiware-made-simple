@@ -2,10 +2,14 @@
 
 Usage: python3 docs/img/generate_diagram.py docs/img/architecture.svg
 """
+import re
 import sys
+from pathlib import Path
 from xml.sax.saxutils import escape
 
-W, H = 1600, 1290
+LOGO = Path(__file__).parent / "logo" / "fiware-made-simple-horizontal.svg"
+DY = 34                           # extra header height for the logo; the rest of the diagram moves down
+W, H = 1600, 1290 + DY
 FONT = "'Helvetica Neue', Helvetica, Arial, sans-serif"
 
 C = dict(
@@ -112,9 +116,25 @@ for name, color in (("tel", C["tel"]), ("cmd", C["cmd"]), ("gray", C["gray"])):
 add('</defs>')
 add(f'<rect width="{W}" height="{H}" fill="#ffffff"/>')
 
-t(40, 52, "FIWARE Made Simple", 30, 700)
-t(40, 80, "Platform architecture  ·  Orion 4.5  ·  IoT Agent UltraLight 3.7  ·  STH-Comet 2.11  ·  Mosquitto 2.0  ·  MongoDB 8.2",
+
+def logo(x, y, height):
+    """Embeds the horizontal logo (cube + wordmark as paths) from docs/img/logo."""
+    src = LOGO.read_text(encoding="utf-8")
+    src = re.sub(r"<metadata>.*?</metadata>", "", src, flags=re.S)
+    vb = re.search(r'viewBox="([^"]+)"', src).group(1)
+    inner = src[src.index(">") + 1:src.rindex("</svg>")]
+    vw, vh = map(float, vb.split()[2:])
+    add(f'<svg x="{x}" y="{y}" width="{height * vw / vh:.1f}" height="{height}" viewBox="{vb}">{inner}</svg>')
+    return height * vw / vh
+
+
+lw = logo(28, 6, 124)
+dx = 28 + lw + 26
+add(f'<line x1="{dx}" y1="34" x2="{dx}" y2="106" stroke="{C["line"]}" stroke-width="1.5"/>')
+t(dx + 28, 66, "Platform architecture", 26, 700)
+t(dx + 28, 94, "Orion 4.5  ·  IoT Agent UltraLight 3.7  ·  STH-Comet 2.11  ·  Mosquitto 2.0  ·  MongoDB 8.2",
   14.5, 400, C["muted"])
+add(f'<g transform="translate(0,{DY})">')
 
 # columns (center) and cards
 CW = 300
@@ -233,7 +253,7 @@ band_headers()
 
 # ---------------------------------------------------------------- legend
 LY = IY + IH + 24
-LH = H - LY - 30
+LH = H - DY - LY - 30
 rect(40, LY, W - 80, LH, "#f8fafc", "#e2e8f0", r=18)
 
 col1, col2, col3 = 64, 600, 1130
@@ -276,6 +296,7 @@ t(col3 + 16, leg + 118, "FIWARE Generic Enabler", 13.5)
 add(f'<rect x="{col3 + 196}" y="{leg + 102}" width="6" height="22" rx="3" fill="{C["comp"]}"/>')
 t(col3 + 212, leg + 118, "complementary", 13.5)
 
+add("</g>")
 add("</svg>")
 
 with open(sys.argv[1], "w", encoding="utf-8") as f:

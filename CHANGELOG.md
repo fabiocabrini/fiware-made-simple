@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Logo:** the README opens with the FIWARE Made Simple logo, with a version for the dark theme, and the [architecture diagram](docs/img/architecture.svg) carries it in its header. The logo files are in [`docs/img/logo`](docs/img/logo).
 - **Interactive simulator:** the README, [Getting started](docs/04-getting-started.md), and [Smart Lamp PoC](docs/05-smart-lamp.md) link to the [interactive Smart Lamp simulator](https://fabiocabrini.github.io/bblab/iot/smart-lamp/smart-lamp-fiware.html), a first step that runs the example in the browser without installing anything.
 - **`check-requirements.sh` fixes what it can**, asking for the `sudo` password only when needed. It creates `.env` from `.env.example` with the sample passwords, adds variables missing from `.env`, sets `MONGO_VERSION=8.2` on Linux kernel 6.19 or newer, and, on Linux, installs Docker Engine and Compose, starts the Docker service, adds the user to the `docker` group, and, on machines with less than 2 GB of memory, brings the swap to 2 GB, creating a swap file or completing the existing swap. Use `--check-only` for the previous behavior, which changes nothing. The script refuses to run with `sudo`.
 - **Changing the passwords:** new step-by-step section in [Security](docs/07-security.md#change-the-passwords), before and after the first start, keeping the data.
