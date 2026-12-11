@@ -9,7 +9,7 @@ from xml.sax.saxutils import escape
 
 LOGO = Path(__file__).parent / "logo" / "fiware-made-simple-horizontal.svg"
 DY = 34                           # extra header height for the logo; the rest of the diagram moves down
-W, H = 1600, 1290 + DY
+W, H = 1600, 1056 + DY
 FONT = "'Helvetica Neue', Helvetica, Arial, sans-serif"
 
 C = dict(
@@ -198,40 +198,48 @@ card(X[0], iy, MW, ih, "MQTT device", ["UltraLight over MQTT", "e.g., ESP32, Pyt
 HX = 345
 card(HX, iy, 270, ih, "HTTP device", ["UltraLight over HTTP", "e.g., Postman (folder 3)"])
 ox = 660
-rect(ox, iy, X[3] + CW - ox, ih, "#ffffff", C["iot_bd"], r=12, dash="5 4", sw=1.4)
-t(ox + 22, iy + 32, "Device contract", 15, 700, C["iot_tx"])
-t(ox + 160, iy + 32, "any sensor or actuator that follows it can join the platform", 13.5, 400, C["muted"])
-for i, (verb, topic, payload, what) in enumerate((
-        ("publishes", "/<apikey>/<device_id>/attrs", "<attr>|<value>|<attr>|<value>", "measurements"),
-        ("subscribes", "/<apikey>/<device_id>/cmd", "<device_id>@<command>|<params>", "commands"),
-        ("publishes", "/<apikey>/<device_id>/cmdexe", "<device_id>@<command>|<result>", "confirmation"))):
-    yy = iy + 58 + i * 22
-    t(ox + 22, yy, verb, 13.5, 400, C["muted"])
-    t(ox + 110, yy, topic, 13.5, 600, C["text"])
-    t(ox + 385, yy, payload, 13.5, 400, C["text"])
-    t(ox + 680, yy, what, 13.5, 400, C["muted"])
+# legend; the step-by-step of the flows (1-6, A-E) is in docs/02-architecture.md
+rect(ox, iy, X[3] + CW - ox, ih, "#ffffff", "#e2e8f0", r=12, sw=1.2)
+t(ox + 22, iy + 30, "How to read", 15, 700)
+t(ox + 122, iy + 30, "·  arrows start at whoever initiates the connection", 13.5, 400, C["muted"])
+for i, (style, name) in enumerate((("solid", "HTTP / NGSI-v2 (REST)"), ("mqtt", "MQTT"), ("mongo", "MongoDB"))):
+    yy = iy + 56 + i * 23
+    arrow([(ox + 22, yy), (ox + 70, yy)], C["gray"], style, width=2)
+    t(ox + 84, yy + 4.5, name, 13.5)
+lx2 = ox + 345
+for i, (color, name) in enumerate(((C["ge"], "FIWARE Generic Enabler"), (C["comp"], "complementary"))):
+    yy = iy + 56 + i * 23
+    add(f'<rect x="{lx2}" y="{yy - 9}" width="6" height="18" rx="3" fill="{color}"/>')
+    t(lx2 + 16, yy + 4.5, name, 13.5)
+lx3 = ox + 655
+for i, (n, color, name) in enumerate((("1–6", C["tel"], "telemetry"), ("A–E", C["cmd"], "command"))):
+    yy = iy + 56 + i * 23
+    add(f'<rect x="{lx3}" y="{yy - 10}" width="38" height="20" rx="10" fill="{color}"/>')
+    t(lx3 + 19, yy + 4.5, n, 12, 700, "#ffffff", anchor="middle")
+    t(lx3 + 48, yy + 4.5, name, 13.5, 600, color)
 
 # ---------------------------------------------------------------- arrows
 IOTA_B, IOTA_T = R1 + RH, R1
 MOS_T, MOS_B = R2, R2 + RH
 ESP_T = iy
-# Application -> back-end
+# Application -> back-end; labels centered in the gap between the two bands
+GY = (AY + AH + BY) / 2
 arrow([(MID[0], APP_BOTTOM), (MID[0], R1 - 4)], C["gray"])
-label(MID[0] + 10, APP_BOTTOM + 30, "provisions :4041")
+label(MID[0] + 10, GY + 4.5, "provisions :4041")
 arrow([(MID[1], APP_BOTTOM), (MID[1], R1 - 4)], C["cmd"])
-badge(MID[1], APP_BOTTOM + 25, "A", C["cmd"])
-label(MID[1] + 20, APP_BOTTOM + 30, "NGSI-v2 :1026", C["cmd"])
+badge(MID[1], GY, "A", C["cmd"])
+label(MID[1] + 20, GY + 4.5, "NGSI-v2 :1026", C["cmd"])
 arrow([(MID[2], APP_BOTTOM), (MID[2], R1 - 4)], C["tel"])
-badge(MID[2], APP_BOTTOM + 25, "6", C["tel"])
-label(MID[2] + 20, APP_BOTTOM + 30, "GET :8666", C["tel"])
+badge(MID[2], GY, "6", C["tel"])
+label(MID[2] + 20, GY + 4.5, "GET :8666", C["tel"])
 arrow([(MID[3], APP_BOTTOM), (MID[3], R1 - 4)], C["gray"], "mongo")
-label(MID[3] + 10, APP_BOTTOM + 30, "reader :27017")
+label(MID[3] + 10, GY + 4.5, "reader :27017")
 # AI agents -> Orion (context, commands) and STH-Comet (history)
 ai1, ai2 = X[1] + CW - 15, X[2] + 15
 arrow([(ai1, APP_BOTTOM), (ai1, R1 - 4)], C["gray"])
-label(ai1 + 8, APP_BOTTOM + 30, ":1026")
+label(ai1 + 10, GY + 4.5, ":1026")
 arrow([(ai2, APP_BOTTOM), (ai2, R1 - 4)], C["gray"])
-label(ai2 + 8, APP_BOTTOM + 30, ":8666")
+label(ai2 + 10, GY + 4.5, ":8666")
 
 # IoT Agent <-> Orion
 arrow([(X[0] + CW, R1 + 58), (X[1] - 4, R1 + 58)], C["tel"])
@@ -267,52 +275,8 @@ label(hx + 18, (ESP_T + MOS_B) / 2 + 3, "HTTP :7896", C["tel"])
 
 band_headers()
 
-# ---------------------------------------------------------------- legend
-LY = IY + IH + 24
-LH = H - DY - LY - 30
-rect(40, LY, W - 80, LH, "#f8fafc", "#e2e8f0", r=18)
-
-col1, col2, col3 = 64, 600, 1130
-t(col1, LY + 34, "Telemetry: from sensor to application", 15, 700, C["tel"])
-steps_t = [
-    ("1", "IoT device publishes a measurement to Mosquitto (or over HTTP)"),
-    ("2", "Mosquitto delivers it to the IoT Agent (subscribed to /+/+/attrs)"),
-    ("3", "IoT Agent updates the entity in Orion"),
-    ("4", "Orion notifies STH-Comet (subscription)"),
-    ("5", "STH-Comet stores the time series"),
-    ("6", "Dashboard queries the history in STH-Comet"),
-]
-for i, (n, s) in enumerate(steps_t):
-    yy = LY + 64 + i * 27
-    badge(col1 + 12, yy - 4.5, n, C["tel"])
-    t(col1 + 34, yy, s, 13.5)
-
-t(col2, LY + 34, "Command: from application to actuator", 15, 700, C["cmd"])
-steps_c = [
-    ("A", "Application sends the “on” command to Orion (PATCH)"),
-    ("B", "Orion forwards it to the IoT Agent (registration)"),
-    ("C", "IoT Agent publishes /<apikey>/<device_id>/cmd; the device runs it"),
-    ("D", "IoT device confirms on /cmdexe through path 1 → 2"),
-    ("E", "IoT Agent sets on_status = OK in Orion (path 3)"),
-]
-for i, (n, s) in enumerate(steps_c):
-    yy = LY + 64 + i * 27
-    badge(col2 + 12, yy - 4.5, n, C["cmd"])
-    t(col2 + 34, yy, s, 13.5)
-
-t(col3, LY + 34, "How to read", 15, 700)
-leg = LY + 60
-for i, (style, name) in enumerate((("solid", "HTTP / NGSI-v2 (REST)"), ("mqtt", "MQTT"), ("mongo", "MongoDB"))):
-    yy = leg + i * 26
-    arrow([(col3, yy), (col3 + 52, yy)], C["gray"], style, width=2)
-    t(col3 + 66, yy + 4.5, name, 13.5)
-t(col3, leg + 86, "Arrows start at whoever initiates the connection.", 13.5, 400, C["muted"])
-add(f'<rect x="{col3}" y="{leg + 102}" width="6" height="22" rx="3" fill="{C["ge"]}"/>')
-t(col3 + 16, leg + 118, "FIWARE Generic Enabler", 13.5)
-add(f'<rect x="{col3 + 196}" y="{leg + 102}" width="6" height="22" rx="3" fill="{C["comp"]}"/>')
-t(col3 + 212, leg + 118, "complementary", 13.5)
-
 add("</g>")
+
 add("</svg>")
 
 with open(sys.argv[1], "w", encoding="utf-8") as f:
